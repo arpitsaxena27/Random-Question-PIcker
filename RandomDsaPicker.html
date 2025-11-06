@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+      <head>
+            <meta charset="UTF-8" />
+            <meta
+                  name="viewport"
+                  content="width=device-width, initial-scale=1.0"
+            />
+            <title>DSA Random Question Picker</title>
+            <link
+                  rel="icon"
+                  href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>"
+            />
+            <!-- Include Tailwind CSS from CDN -->
+            <script src="https://cdn.tailwindcss.com"></script>
+            <style>
+                  /* Custom styles for a bit of polish */
+                  body {
+                        font-family: "Inter", sans-serif;
+                  }
+                  /* Style for the random question display */
+                  #random-question {
+                        min-height: 100px; /* Ensure space even when empty */
+                        transition: all 0.3s ease-in-out;
+                  }
+            </style>
+      </head>
+      <body
+            class="bg-gray-900 text-gray-100 flex items-center justify-center min-h-screen p-4 md:p-8"
+      >
+            <div
+                  class="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-10 w-full max-w-3xl"
+            >
+                  <!-- Header -->
+                  <h1
+                        class="text-3xl md:text-4xl font-bold text-center text-blue-400 mb-6"
+                  >
+                        DSA Question Picker
+                  </h1>
+
+                  <!-- Random Question Display Card -->
+                  <div
+                        class="bg-gray-700 rounded-xl p-6 mb-6 shadow-inner relative"
+                  >
+                        <!-- Added relative -->
+                        <h2
+                              class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3"
+                        >
+                              Your Random Question:
+                        </h2>
+                        <p
+                              id="random-question"
+                              class="text-xl md:text-2xl font-medium text-white flex items-center justify-center text-center pr-10"
+                        >
+                              <!-- Added pr-10 -->
+                              Click the button to get a question!
+                        </p>
+
+                        <!-- Copy Button -->
+                        <button
+                              id="copy-button"
+                              class="absolute top-5 right-5 p-2 text-gray-400 hover:text-white transition-colors duration-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              title="Copy question"
+                        >
+                              <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    class="h-6 w-6"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                              >
+                                    <path
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round"
+                                          d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                    />
+                              </svg>
+                        </button>
+                        <span
+                              id="copy-tooltip"
+                              class="absolute top-16 right-5 bg-gray-900 text-white text-xs px-2 py-1 rounded-md opacity-0 transition-opacity duration-300 pointer-events-none"
+                        >
+                              <!-- Added pointer-events-none -->
+                              Copied!
+                        </span>
+                  </div>
+
+                  <!-- Action Button container -->
+                  <div
+                        id="button-container"
+                        class="flex flex-col sm:flex-row gap-4"
+                  >
+                        <button
+                              id="pick-button"
+                              class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg text-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-blue-500 focus:ring-opacity-50"
+                        >
+                              Pick a Random Question
+                        </button>
+                        <button
+                              id="complete-button"
+                              class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg text-lg shadow-lg transition duration-300 ease-in-out transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-500 focus:ring-opacity-50"
+                              disabled
+                        >
+                              Mark as Completed
+                        </button>
+                  </div>
+
+                  <!-- Full Question List (Collapsible) -->
+                  <div class="mt-8">
+                        <details class="bg-gray-700 rounded-lg shadow-inner">
+                              <summary
+                                    id="question-summary"
+                                    class="text-lg font-semibold text-blue-300 p-4 cursor-pointer hover:bg-gray-600 rounded-t-lg"
+                              >
+                                    View All Questions (300+)
+                              </summary>
+                              <div
+                                    id="question-list-container"
+                                    class="p-4 border-t border-gray-600 max-h-64 overflow-y-auto"
+                              >
+                                    <!-- Question list will be populated by JavaScript -->
+                                    <ul
+                                          id="question-list"
+                                          class="list-disc list-inside text-gray-200 space-y-2"
+                                    >
+                                          <!-- Example: <li>Question 1</li> -->
+                                    </ul>
+                              </div>
+                        </details>
+                  </div>
+
+                  <!-- Reset Button -->
+                  <div class="mt-6 text-center">
+                        <button
+                              id="reset-button"
+                              class="text-sm bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg shadow transition duration-300 ease-in-out"
+                        >
+                              Reset All Progress
+                        </button>
+                  </div>
+            </div>
+
+            <!-- 
+      This template tag stores the raw question data.
+      It's not visible, but JavaScript can read from it.
+      This is cleaner than a massive array in the JS.
+    -->
+            <template id="questions-data">
+                  Points That Intersect With Cars Car Pooling My Calendar II
+                  Number of Flowers in Full Bloom Matrix Matrix Transformation
+                  and Modification Set Matrix Zeroes Transpose Matrix Rotate
+                  Image Matrix Traversal and Validity Check Diagonal Traverse
+                  Spiral Matrix Valid Sudoku Hashing Implementary Problems Group
+                  Anagras Majority Element Majority Element II Hashing With
+                  Prefix Sum Subarray Sum Equals K Subarray Sums Divisible by K
+                  Count Number of Nice Subarrays Number of Submatrices That Sum
+                  to Target Sliding Window Fixed Size Sliding-Window Maximum
+                  Number of Vowels in a Substring of Given Length Number of
+                  Sub-arrays of Size K and Average Greater than or Equal to
+                  Threshold Maximum Points You Can Obtain from Cards Dynamic
+                  Size Sliding-Window Longest Substring Without Repeating
+                  Characters Maximum Number of Occurrences of a Substring
+                  Subarray Product Less Than K Number of Subarrays with Bounded
+                  Maximum Count the Number of Good Subarrays Minimum Operations
+                  to Reduce X to Zero Frequency of the Most Frequent Element
+                  Subarrays with K Different Integers Linked List Linked List
+                  (Part 1) Middle of the Linked List Linked List Cycle Linked
+                  List Cycle II Reverse Linked List Reverse Nodes in k-Group Add
+                  Two Numbers Copy List with Random Pointer Linked List (Part
+                  2): Design Pattern Design HashMap LRU Cache LFU Cache Stack
+                  Parentheis / Advance Stack Problems Longest Valid Parentheses
+                  Min Stack Maximum Frequency Stack Insert Intervals Asteroid
+                  Collision Monotonic Stack Daily Temperatures Sum of Subarray
+                  Minimums Beautiful Towers II Trapping Rain Water Largest
+                  Rectangle in Histogram Queue Implementation Problems Implement
+                  Stack using Queues Implement Queue using Stacks Queue using
+                  Two Stacks Design Circular Queue N-Queue using Array
+                  Singly-Ended Queue Find the Winner of the Circular Game Reveal
+                  Cards in Increasing Order Stamping the Sequence Doubly-Ended
+                  Queue Design Circular Deque Sliding Window Maximum Binary
+                  Search Upper Bound and Lower Bound Find First and Last
+                  Position of Element in Sorted Array Search on Matrix Search a
+                  2D Matrix Median in a Row-wise Sorted Matrix Missing and
+                  Repeating Number Single Element in a Sorted Array Binary
+                  Search on Semi-Sorted Space Find Peak Element Find Minimum in
+                  Rotated Sorted Array Peak Index in a Mountain Array Search in
+                  Rotated Sorted Array Find Minimum in Rotated Sorted Array II
+                  Binary Search On Answer Sqrt(x) Capacity to Ship Packages
+                  Within D Days Koko Eating Bananas Minimum Number of Days to
+                  Make M Bouquets Maximum Value at a Given Index in a Bounded
+                  Array Split Array Largest Sum Median of Two Sorted Arrays
+                  Minmax Problems Maximum Tastiness of Candy Basket Maximize the
+                  Minimum Powered City Finding the K-th Element Kth Smallest
+                  Number in Multiplication Table Kth Smallest Product of Two
+                  Sorted Arrays Bit Manipulation Bitwise XOR operator Single
+                  Number III Swap Two Numbers (with Temp Variable) Maximum XOR
+                  Product Find Longest Awesome Substring Bitwise OR operator
+                  Shortest Subarray with OR at Least K Bitwise AND operator
+                  Bitwise AND of Numbers Range Recursion & Backtracking
+                  Recursion Problems Sort a Stack Tower of Hanoi Integer to
+                  English Words Permutation Problems Permutations Beautiful
+                  Arrangement Combination Problems Combinations Letter
+                  Combinations of a Phone Number Combination Sum II N-Queens
+                  Subsets Problems Subsets Subsets II Path on Grid Problems Rat
+                  in a Maze Problem Sudoku Solver Binary Tree Traversals Binary
+                  Tree Preorder Traversal Preorder, Postorder, Inorder in a
+                  Single Traversal Properties of trees Balanced Binary Tree
+                  Maximum Depth of Binary Tree Diameter of Binary Tree
+                  Construction of Tree Construct Binary Tree from Preorder and
+                  Inorder Traversal Construct Binary Tree from Preorder and
+                  Postorder Traversal Two tree Validation Subtree of Another
+                  Tree Level Order Traversal Binary Tree Level Order Traversal
+                  Binary Tree Right Side View Top View of Binary Tree Vertical
+                  Order Traversal of a Binary Tree Serialize and Deserialize
+                  Binary Tree All Nodes Distance K in Binary Tree Burning Tree
+                  Populating Next Right Pointers in Each Node Binary Tree Path
+                  Path Sum II Binary Tree Maximum Path Sum Path Sum III Lowest
+                  Common Ancestor of a Binary Tree N-ary Tree N-ary Tree
+                  Postorder Traversal Maximum Depth of N-ary Tree Heap (Priority
+                  Queue) Implementary Questions Task Scheduler Total Cost to
+                  Hire K Workers Maximum Number of Events That Can Be Attended
+                  The Skyline Problem Kth Pattern Problems Kth Largest Element
+                  in a Stream K Closest Points to Origin Find K Closest Elements
+                  Minimize Operations The Number of the Smallest Unoccupied
+                  Chair Minimum Cost to Hire K Workers Merge K Sorted Patterns
+                  Find K Pairs with Smallest Sums Merge K Sorted Arrays Two Heap
+                  Pattern Find Median from Data Stream Meeting Rooms III Greedy
+                  Part I Jump Game II Minimize Maximum of Array Minimum
+                  Platforms Fractional Knapsack Job Sequencing Problem
+                  Non-Overlapping Intervals Task Scheduler Minimum Swaps to Make
+                  Strings Equal Part II Patching Array Candy Gas Station Dynamic
+                  Programming Level 1 Linear DP Min Cost Climbing Stairs House
+                  Robber Coin Change Best Time to Buy and Sell Stock Maximum
+                  Total Damage With Spell Casting 2 Dimensional DP Coin Change
+                  II Partition Equal Subset Sum Longest Arithmetic Subsequence
+                  Frog Jump Best Time to Buy and Sell Stock IV Best Time to Buy
+                  and Sell Stock with Transaction Fee Best Time to Buy and Sell
+                  Stock with Cooldown DP On Grid Geek's Training Unique Paths II
+                  Minimum Path Sum Maximum Difference Score in a Grid Cherry
+                  Pickup Number of Paths with Max Score Minimum Falling Path Sum
+                  II Knapsack DP Knapsack - 1 Knapsack - 2 Target Sum Shopping
+                  Offers Last Stone Weight II Rod Cutting Profitable Schemes
+                  Longest Increasing Subsequence Longest Increasing Subsequence
+                  Printing Longest Increasing Subsequence Number of Longest
+                  Increasing Subsequence Largest Divisible Subset Maximum Height
+                  by Stacking Cuboids Longest Common Subsequence Longest Common
+                  Subsequence Print all LCS sequences Longest Palindromic
+                  Subsequence Edit Distance Wildcard Matching Shortest Common
+                  Supersequence Minimum Insertion Steps to Make a String
+                  Palindrome DP on String Word Break Distinct Subsequences Word
+                  Break II Cummulative Sum Maximal Square Count Square
+                  Submatrices with All Ones Maximal Rectangle Number of
+                  Submatrices That Sum to Target Matrix Chain Multiplication
+                  Matrix Chain Multiplication Burst Balloons Minimum Score
+                  Triangulation of Polygon Partition Array for Maximum Sum
+                  Palindrome Partitioning II Strange Printer Kadane Algo Maximum
+                  Subarray Maximum Product Subarray Maximum Subarray Sum with
+                  One Deletion Length of Longest Fibonacci Subsequence Graphs
+                  DFS and BFS on Graphs Keys and Rooms Number of Provinces
+                  Reorder Routes to Make All Paths Lead to the City Zero Round
+                  Trip Word Ladder Valid BFS? Minimum Number of Operations to
+                  Make X and Y Equal Clone Graph Cycle Detection Detect Cycle in
+                  an Undirected Graph (GeeksforGeeks) Detect Cycle in a Directed
+                  Graph (GeeksforGeeks) Check if a Graph Has a Cycle of Odd
+                  Length Detect Cycles in 2D Grid Shortest Cycle in a Graph Is
+                  Graph Bipartite? Topological Sort Course Schedule II Find
+                  Eventual Safe States All Ancestors of a Node in a Directed
+                  Acyclic Graph Alien Dictionary Largest Color Value in a
+                  Directed Graph Parallel Courses III Flood Fill Flood Fill
+                  Number of Islands Count Sub Islands Find All Groups of
+                  Farmland Multi Source BFS Rotting Oranges Number of Enclaves
+                  Surrounded Regions Number of Closed Islands 01 Matrix Dijsktra
+                  Algorithm Shortest Route I Dijkstra? Network Delay Time Number
+                  of Ways to Arrive at Destination Minimum Cost to Make at Least
+                  One Valid Path in a Grid Shortest Path in Binary Matrix Second
+                  Minimum Time to Reach Destination Bellman Ford High Score Bus
+                  Routes Floyd Warshall Find the City With the Smallest Number
+                  of Neighbors at aThreshold Distance Minimum Cost to Convert
+                  String I Number of Possible Sets of Closing Branches Disjoint
+                  Set Union Accounts Merge Find Latest Group of Size M GCD Sort
+                  of an Array Checking Existence of Edge Length Limited Paths
+                  *Not_available Minimum Spanning Tree Prim’s Minimum Spanning
+                  Tree (MST) – Greedy Algorithm Kruskal’s Minimum Spanning Tree
+                  Algorithm – Greedy Algorithm Water Connection Problem Find
+                  Critical and Pseudo-Critical Edges in Minimum Spanning Tree
+                  Additional Graph Algorithm Articulation Points (or Cut
+                  Vertices) in a Graph Strongly Connected Components Critical
+                  Connections in a Network Dynamic Programming Level 2 DP with
+                  Bitmask Partition to K Equal Sum Subsets Maximum Students
+                  Taking Exam Little Elephant and T-Shirts DP on Trees House
+                  Robber III Sum of Distances in Tree Time Taken to Mark All
+                  Nodes Advance algorithm Tries Implement Trie (Prefix Tree)
+                  Trie Delete Design Add and Search Words Data Structure Maximum
+                  XOR of Two Numbers in an Array Word Break String Matching KMP
+                  Algorithm for Pattern Searching Rabin-KKarp Algorithm for
+                  Pattern Searching Z Algorithm (Linear-Time Pattern Searching
+                  Algorithm) Find Substring with Given Hash Value Longest Happy
+                  Prefix
+            </template>
+            <script>
+                  // Wait for the DOM to be fully loaded before running the script
+                  document.addEventListener("DOMContentLoaded", () => {
+                        // 1. Get references to the HTML elements
+                        const pickButton =
+                              document.getElementById("pick-button");
+                        const completeButton =
+                              document.getElementById("complete-button"); // New button
+                        const resetButton =
+                              document.getElementById("reset-button"); // New reset button
+                        const randomQuestionDisplay =
+                              document.getElementById("random-question");
+                        const questionList =
+                              document.getElementById("question-list");
+                        const questionsTemplate =
+                              document.getElementById("questions-data");
+                        const questionSummary =
+                              document.getElementById("question-summary"); // New summary reference
+                        const copyButton =
+                              document.getElementById("copy-button"); // New copy button
+                        const copyTooltip =
+                              document.getElementById("copy-tooltip"); // New tooltip
+
+                        const COMPLETED_QUESTIONS_KEY =
+                              "DSA_COMPLETED_QUESTIONS";
+
+                        // 2. Process the raw question data
+
+                        // Get all questions from the template
+                        const allQuestions = questionsTemplate.innerHTML
+                              .split("\n")
+                              .map((q) => q.trim())
+                              .filter(
+                                    (q) =>
+                                          q.length > 0 && q !== "*Not_available"
+                              );
+
+                        // Get completed questions from localStorage
+                        const completedQuestions = JSON.parse(
+                              localStorage.getItem(COMPLETED_QUESTIONS_KEY) ||
+                                    "[]"
+                        );
+
+                        // Filter out completed questions to get the active list
+                        // This 'questions' array is the main state
+                        const questions = allQuestions.filter(
+                              (q) => !completedQuestions.includes(q)
+                        );
+
+                        // 3. Function to pick and display a random question
+                        function pickRandomQuestion() {
+                              // Check if the list is empty
+                              if (questions.length === 0) {
+                                    randomQuestionDisplay.textContent =
+                                          "Congratulations! You've completed all questions!";
+                                    pickButton.disabled = true;
+                                    completeButton.disabled = true;
+                                    return;
+                              }
+
+                              // Get a random index from the questions array
+                              const randomIndex = Math.floor(
+                                    Math.random() * questions.length
+                              );
+
+                              // Get the question at that index
+                              const pickedQuestion = questions[randomIndex];
+
+                              // Update the text content of the display element
+                              randomQuestionDisplay.textContent =
+                                    pickedQuestion;
+
+                              // Enable the complete button
+                              completeButton.disabled = false;
+                        }
+
+                        // 4. Function to populate the full question list
+                        function populateFullList() {
+                              // Clear any existing items
+                              questionList.innerHTML = "";
+
+                              // Create a document fragment for efficient DOM updates
+                              const fragment =
+                                    document.createDocumentFragment();
+
+                              // Loop through each question and create a list item
+                              questions.forEach((question) => {
+                                    const li = document.createElement("li");
+                                    li.textContent = question;
+                                    fragment.appendChild(li);
+                              });
+
+                              // Append the fragment to the list
+                              questionList.appendChild(fragment);
+
+                              // Update the summary count
+                              questionSummary.textContent = `View All Questions (${questions.length})`;
+                        }
+
+                        // 5. New Function to handle completing a question
+                        function completeCurrentQuestion() {
+                              const questionToComplete =
+                                    randomQuestionDisplay.textContent;
+
+                              // Find the question in the array
+                              const index =
+                                    questions.indexOf(questionToComplete);
+
+                              // If the question is found, remove it
+                              if (index > -1) {
+                                    questions.splice(index, 1); // Remove from in-memory array
+
+                                    // Add to localStorage
+                                    const completedQuestions = JSON.parse(
+                                          localStorage.getItem(
+                                                COMPLETED_QUESTIONS_KEY
+                                          ) || "[]"
+                                    );
+                                    if (
+                                          !completedQuestions.includes(
+                                                questionToComplete
+                                          )
+                                    ) {
+                                          completedQuestions.push(
+                                                questionToComplete
+                                          );
+                                          localStorage.setItem(
+                                                COMPLETED_QUESTIONS_KEY,
+                                                JSON.stringify(
+                                                      completedQuestions
+                                                )
+                                          );
+                                    }
+
+                                    populateFullList(); // Update the full list display and count
+                                    randomQuestionDisplay.textContent =
+                                          "Question completed! Pick another.";
+                                    completeButton.disabled = true; // Disable until a new question is picked
+                              }
+
+                              // Check if this was the last question
+                              if (questions.length === 0) {
+                                    randomQuestionDisplay.textContent =
+                                          "Congratulations! You've completed all questions!";
+                                    pickButton.disabled = true;
+                                    completeButton.disabled = true;
+                              }
+                        }
+
+                        // 6. New function to reset progress
+                        function resetProgress() {
+                              // Clear the completed list from localStorage
+                              localStorage.removeItem(COMPLETED_QUESTIONS_KEY);
+                              // Reload the page to reset the state
+                              location.reload();
+                        }
+
+                        // 7. New function to copy question to clipboard
+                        function copyQuestionToClipboard() {
+                              const textToCopy =
+                                    randomQuestionDisplay.textContent;
+
+                              // Use document.execCommand as navigator.clipboard.writeText may fail in iframes
+                              const textArea =
+                                    document.createElement("textarea");
+                              textArea.value = textToCopy;
+
+                              // Make the textarea invisible
+                              textArea.style.position = "fixed";
+                              textArea.style.top = "0";
+                              textArea.style.left = "0";
+                              textArea.style.width = "2em";
+                              textArea.style.height = "2em";
+                              textArea.style.padding = "0";
+                              textArea.style.border = "none";
+                              textArea.style.outline = "none";
+                              textArea.style.boxShadow = "none";
+                              textArea.style.background = "transparent";
+
+                              document.body.appendChild(textArea);
+                              textArea.focus();
+                              textArea.select();
+
+                              try {
+                                    document.execCommand("copy");
+
+                                    // Show "Copied!" tooltip
+                                    copyTooltip.classList.add("opacity-100");
+                                    setTimeout(() => {
+                                          copyTooltip.classList.remove(
+                                                "opacity-100"
+                                          );
+                                    }, 1500); // Hide after 1.5 seconds
+                              } catch (err) {
+                                    console.error("Failed to copy text: ", err);
+                              }
+
+                              document.body.removeChild(textArea);
+                        }
+
+                        // 8. Attach the event listeners
+                        pickButton.addEventListener(
+                              "click",
+                              pickRandomQuestion
+                        );
+                        completeButton.addEventListener(
+                              "click",
+                              completeCurrentQuestion
+                        ); // New listener
+                        resetButton.addEventListener("click", resetProgress); // New listener
+                        copyButton.addEventListener(
+                              "click",
+                              copyQuestionToClipboard
+                        ); // New listener
+
+                        // 9. Initial setup on page load
+                        populateFullList(); // Fill in the "View All" list and count
+                        pickRandomQuestion(); // Pick an initial question
+                  });
+            </script>
+      </body>
+</html>
